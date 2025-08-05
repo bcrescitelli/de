@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Tree Widget</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark-highlight': '#004182',
+                        'light-highlight': '#cedff9',
+                        'primary': '#3866d9',
+                        'custom-black': '#23282a',
+                        'custom-white': '#e9f0fd'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .slide-up {
+            animation: slideUp 0.4s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .decision-button {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .decision-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .progress-bar {
+            transition: width 0.6s ease-in-out;
+        }
+        
+        .node-container {
+            background: linear-gradient(135deg, #3866d9 0%, #004182 100%);
+        }
+    </style>
+</head>
+<body class="bg-custom-white min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-12 fade-in">
+            <h1 class="text-4xl font-bold text-custom-black mb-4">AI Recruiting Readiness Assessment</h1>
+            <p class="text-lg text-custom-black max-w-2xl mx-auto">Discover your customer's AI maturity level and find the perfect solution fit.</p>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="mb-8 fade-in">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium text-custom-black">Progress</span>
+                <span class="text-sm font-medium text-custom-black" id="progress-text">Step 1 of 3</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="progress-bar bg-gradient-to-r from-primary to-dark-highlight h-2 rounded-full" id="progress-bar" style="width: 25%"></div>
+            </div>
+        </div>
+        
+        <!-- Decision Tree Container -->
+        <div class="node-container rounded-2xl shadow-2xl p-8 mb-8">
+            <div id="decision-content" class="text-center">
+                <!-- Initial Question -->
+                <div id="step-1" class="decision-step slide-up">
+                    <div class="mb-8">
+                        <div class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-3xl font-bold text-white mb-4">How is your current customer using AI in your current recruiting workflows?</h2>
+                        <p class="text-light-highlight text-lg">Let's start with research on your customer's current readiness for an agentic solution</p>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                        <button class="decision-button bg-white bg-opacity-10 backdrop-blur-sm border border-white border-opacity-20 rounded-xl p-6 text-white hover:bg-opacity-20 focus:outline-none focus:ring-4 focus:ring-white focus:ring-opacity-30" onclick="nextStep(2, 'Low')">
+                            <div class="flex items-center justify-center mb-3">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">Low fit for Hiring Assistant</h3>
+                            <p class="text-light-highlight text-sm">Customer has limited AI adoption</p>
+                        </button>
+                        
+                        <button class="decision-button bg-white bg-opacity-10 backdrop-blur-sm border border-white border-opacity-20 rounded-xl p-6 text-white hover:bg-opacity-20 focus:outline-none focus:ring-4 focus:ring-white focus:ring-opacity-30" onclick="nextStep(3, 'High')">
+                            <div class="flex items-center justify-center mb-3">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">High fit for Hiring Assistant</h3>
+                            <p class="text-light-highlight text-sm">Customer is ready for advanced AI solutions</p>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 2 - Low Fit Path -->
+                <div id="step-2-low" class="decision-step hidden">
+                    <div class="mb-8">
+                        <div class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-3xl font-bold text-white mb-4">Ask this discovery question: Is the customer using a competitor?</h2>
+                        <p class="text-light-highlight text-lg">Understanding their current AI adoption will help determine the best approach</p>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-4 max-w-3xl mx-auto">
+                        <button class="decision-button bg-white bg-opacity-10 backdrop-blur-sm border border-white border-opacity-20 rounded-xl p-6 text-white hover:bg-opacity-20 focus:outline-none focus:ring-4 focus:ring-white focus:ring-opacity-30" onclick="showResult('seldom-adopting')">
+                            <div class="flex items-center justify-center mb-3">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-lg font-semibold mb-2">The customer is seldom adopting AI in their recruiting workflows</h3>
+                            <p class="text-light-highlight text-sm">Limited current AI usage</p>
+                        </button>
+                        
+                        <button class="decision-button bg-white bg-opacity-10 backdrop-blur-sm border border-white border-opacity-20 rounded-xl p-6 text-white hover:bg-opacity-20 focus:outline-none focus:ring-4 focus:ring-white focus:ring-opacity-30" onclick="showResult('using-competitor')">
+                            <div class="flex items-center justify-center mb-3">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-lg font-semibold mb-2">The customer is using a competitor and LI</h3>
+                            <p class="text-light-highlight text-sm">Already using competitive solutions</p>
+                        </button>
+                    </div>
+                </div>
+                
+
+                
+                <!-- High Fit Result -->
+                <div id="step-3-high" class="decision-step hidden">
+                    <div class="mb-8">
+                        <div class="w-20 h-20 bg-green-500 bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-3xl font-bold text-white mb-4">AI Maturity Level: Implementing AI at Scale</h2>
+                        <p class="text-light-highlight text-lg mb-8">This customer is ready for advanced AI solutions. Here are the next best actions:</p>
+                    </div>
+                    
+                    <div class="bg-white bg-opacity-10 backdrop-blur-sm border border-white border-opacity-20 rounded-2xl p-8 max-w-2xl mx-auto mb-8">
+                        <h3 class="text-2xl font-bold text-white mb-6">Next Best Actions</h3>
+                        
+                        <div class="space-y-4 mb-6">
+                            <div class="bg-white bg-opacity-5 rounded-xl p-4 border border-white border-opacity-10">
+                                <h4 class="text-lg font-semibold text-white mb-2">• Pitch Hiring Assistant</h4>
+                                <p class="text-light-highlight text-sm">Present the full capabilities of our AI-powered hiring solution</p>
+                            </div>
+                            
+                            <div class="bg-white bg-opacity-5 rounded-xl p-4 border border-white border-opacity-10">
+                                <h4 class="text-lg font-semibold text-white mb-2">• For STFF: Pitch RPS+ by leading with Hiring Assistant</h4>
+                                <p class="text-light-highlight text-sm">Start with Hiring Assistant and expand to the full RPS+ suite</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button class="decision-button bg-white text-primary font-semibold py-3 px-8 rounded-xl hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-white focus:ring-opacity-30">
+                                Start Pitch
+                            </button>
+                            <button class="decision-button bg-transparent border-2 border-white text-white font-semibold py-3 px-8 rounded-xl hover:bg-white hover:bg-opacity-10 focus:outline-none focus:ring-4 focus:ring-white focus:ring-opacity-30" onclick="restart()">
+                                Start Over
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Results for Low Fit Paths -->
+                <div id="result-seldom" class="decision-step hidden">
+                    <div class="mb-8">
+                        <div class="w-20 h-20 bg-yellow-500 bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-3xl font-bold text-white mb-4">Early Stage AI Adoption</h2>
+                        <p class="text-light-highlight text-lg mb-8">This customer needs education and gradual introduction to AI solutions.</p>
+                    </div>
+                    
+                    <div class="bg-white bg-opacity-10 backdrop-blur-sm border border-white border-opacity-20 rounded-2xl p-8 max-w-2xl mx-auto mb-8">
+                        <h3 class="text-2xl font-bold text-white mb-6">Recommended Approach</h3>
+                        <p class="text-light-highlight text-lg mb-6">Focus on education and building trust with AI technology. Start with basic automation features and gradually introduce more advanced capabilities.</p>
+                        
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button class="decision-button bg-white text-primary font-semibold py-3 px-8 rounded-xl hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-white focus:ring-opacity-30">
+                                Education Path
+                            </button>
+                            <button class="decision-button bg-transparent border-2 border-white text-white font-semibold py-3 px-8 rounded-xl hover:bg-white hover:bg-opacity-10 focus:outline-none focus:ring-4 focus:ring-white focus:ring-opacity-30" onclick="restart()">
+                                Start Over
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="result-competitor" class="decision-step hidden">
+                    <div class="mb-8">
+                        <div class="w-20 h-20 bg-orange-500 bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-3xl font-bold text-white mb-4">Competitive Displacement Opportunity</h2>
+                        <p class="text-light-highlight text-lg mb-8">Customer is using competitors - focus on differentiation and migration strategy.</p>
+                    </div>
+                    
+                    <div class="bg-white bg-opacity-10 backdrop-blur-sm border border-white border-opacity-20 rounded-2xl p-8 max-w-2xl mx-auto mb-8">
+                        <h3 class="text-2xl font-bold text-white mb-6">Competitive Strategy</h3>
+                        <p class="text-light-highlight text-lg mb-6">Highlight unique differentiators and create a migration plan from their current solution. Focus on gaps in their existing tools.</p>
+                        
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button class="decision-button bg-white text-primary font-semibold py-3 px-8 rounded-xl hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-white focus:ring-opacity-30">
+                                Competitive Analysis
+                            </button>
+                            <button class="decision-button bg-transparent border-2 border-white text-white font-semibold py-3 px-8 rounded-xl hover:bg-white hover:bg-opacity-10 focus:outline-none focus:ring-4 focus:ring-white focus:ring-opacity-30" onclick="restart()">
+                                Start Over
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Back Button -->
+        <div class="text-center">
+            <button id="back-btn" class="hidden bg-white text-custom-black font-medium py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-primary focus:ring-opacity-30" onclick="goBack()">
+                <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Go Back
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let selectedPath = '';
+        let selectedChoice = '';
+        let stepHistory = [];
+        
+        const solutions = {
+            'Web Development': {
+                title: 'Custom Web Development',
+                description: 'We\'ll create a modern, responsive website or web application tailored to your specific needs. Our team specializes in cutting-edge technologies and user-centered design.'
+            },
+            'Mobile Apps': {
+                title: 'Mobile App Development',
+                description: 'Get a native mobile application for iOS and Android that delivers exceptional user experience. We focus on performance, security, and intuitive design.'
+            },
+            'Data Analytics': {
+                title: 'Business Intelligence Solutions',
+                description: 'Transform your data into actionable insights with our comprehensive analytics platform. Make data-driven decisions with real-time dashboards and reporting.'
+            },
+            'Strategy Consulting': {
+                title: 'Strategic Business Consulting',
+                description: 'Our expert consultants will work with you to develop comprehensive business strategies that drive growth and competitive advantage in your market.'
+            },
+            'Operations': {
+                title: 'Operations Optimization',
+                description: 'Streamline your business processes and improve efficiency with our operations consulting. We identify bottlenecks and implement solutions for better performance.'
+            },
+            'Marketing': {
+                title: 'Digital Marketing Solutions',
+                description: 'Boost your brand presence and customer engagement with our comprehensive marketing strategies. From social media to content marketing, we\'ve got you covered.'
+            }
+        };
+        
+        function updateProgress(step) {
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const percentage = (step / 3) * 100;
+            
+            progressBar.style.width = percentage + '%';
+            progressText.textContent = `Step ${step} of 3`;
+        }
+        
+        function nextStep(step, choice) {
+            stepHistory.push({step: currentStep, path: selectedPath, choice: selectedChoice});
+            
+            // Hide current step
+            const currentStepEl = document.querySelector('.decision-step:not(.hidden)');
+            if (currentStepEl) {
+                currentStepEl.classList.add('hidden');
+            }
+            
+            currentStep = step;
+            selectedChoice = choice;
+            
+            if (step === 2) {
+                selectedPath = choice;
+                document.getElementById('step-2-low').classList.remove('hidden');
+                document.getElementById('step-2-low').classList.add('slide-up');
+                updateProgress(2);
+            } else if (step === 3) {
+                // Show high fit result
+                document.getElementById('step-3-high').classList.remove('hidden');
+                document.getElementById('step-3-high').classList.add('slide-up');
+                updateProgress(3);
+            }
+            
+            // Show back button after first step
+            if (step > 1) {
+                document.getElementById('back-btn').classList.remove('hidden');
+            }
+        }
+        
+        function showResult(resultType) {
+            stepHistory.push({step: currentStep, path: selectedPath, choice: selectedChoice});
+            
+            // Hide current step
+            const currentStepEl = document.querySelector('.decision-step:not(.hidden)');
+            if (currentStepEl) {
+                currentStepEl.classList.add('hidden');
+            }
+            
+            if (resultType === 'seldom-adopting') {
+                document.getElementById('result-seldom').classList.remove('hidden');
+                document.getElementById('result-seldom').classList.add('slide-up');
+            } else if (resultType === 'using-competitor') {
+                document.getElementById('result-competitor').classList.remove('hidden');
+                document.getElementById('result-competitor').classList.add('slide-up');
+            }
+            
+            updateProgress(3);
+        }
+        
+        function goBack() {
+            if (stepHistory.length === 0) return;
+            
+            const lastStep = stepHistory.pop();
+            
+            // Hide current step
+            const currentStepEl = document.querySelector('.decision-step:not(.hidden)');
+            if (currentStepEl) {
+                currentStepEl.classList.add('hidden');
+            }
+            
+            // Show previous step
+            if (lastStep.step === 1) {
+                document.getElementById('step-1').classList.remove('hidden');
+                document.getElementById('back-btn').classList.add('hidden');
+                updateProgress(1);
+            } else if (lastStep.step === 2) {
+                document.getElementById('step-2-low').classList.remove('hidden');
+                updateProgress(2);
+            }
+            
+            currentStep = lastStep.step;
+            selectedPath = lastStep.path;
+            selectedChoice = lastStep.choice;
+        }
+        
+        function restart() {
+            // Reset all variables
+            currentStep = 1;
+            selectedPath = '';
+            selectedChoice = '';
+            stepHistory = [];
+            
+            // Hide all steps except first
+            document.querySelectorAll('.decision-step').forEach(step => {
+                step.classList.add('hidden');
+            });
+            
+            document.getElementById('step-1').classList.remove('hidden');
+            document.getElementById('back-btn').classList.add('hidden');
+            updateProgress(1);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96a6613930bf2290',t:'MTc1NDM5NzgwMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
